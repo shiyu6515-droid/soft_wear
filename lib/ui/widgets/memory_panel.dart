@@ -106,7 +106,8 @@ class _CardFront extends StatelessWidget {
     return CardFace(
       child: LayoutBuilder(
         builder: (context, c) {
-          final fontSize = (c.maxHeight * 0.22).clamp(26.0, 76.0);
+          final scale = MediaQuery.textScalerOf(context).scale(1);
+          final fontSize = ((c.maxHeight * 0.22).clamp(26.0, 76.0) / scale).clamp(20.0, 76.0);
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -251,14 +252,24 @@ class _ProgressBar extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(state.progressLabel, style: Theme.of(context).textTheme.labelMedium),
               Text(
-                state.scopeShortLabel,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                state.progressLabel,
+                maxLines: 1,
+                softWrap: false,
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  state.scopeShortLabel,
+                  textAlign: TextAlign.right,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
               ),
             ],
           ),
@@ -299,24 +310,36 @@ class _MemoryControls extends StatelessWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: onPrevious,
-                  icon: const Icon(Icons.chevron_left),
-                  label: const Text('上一个'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    minimumSize: const Size(0, kMinTouchTarget),
+                  ),
+                  icon: const Icon(Icons.chevron_left, size: 20),
+                  label: const _FitLabel('上一个'),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Expanded(
                 child: FilledButton.tonalIcon(
                   onPressed: onFlip,
-                  icon: const Icon(Icons.flip),
-                  label: const Text('翻转'),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    minimumSize: const Size(0, kMinTouchTarget),
+                  ),
+                  icon: const Icon(Icons.flip, size: 20),
+                  label: const _FitLabel('翻转'),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: onNext,
-                  icon: const Icon(Icons.chevron_right),
-                  label: const Text('下一个'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    minimumSize: const Size(0, kMinTouchTarget),
+                  ),
+                  icon: const Icon(Icons.chevron_right, size: 20),
+                  label: const _FitLabel('下一个'),
                 ),
               ),
             ],
@@ -329,22 +352,26 @@ class _MemoryControls extends StatelessWidget {
                   style: FilledButton.styleFrom(
                     backgroundColor: scheme.tertiaryContainer,
                     foregroundColor: scheme.onTertiaryContainer,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    minimumSize: const Size(0, kMinTouchTarget),
                   ),
                   onPressed: onKnown,
-                  icon: const Icon(Icons.check_circle_outline),
-                  label: const Text('认识'),
+                  icon: const Icon(Icons.check_circle_outline, size: 20),
+                  label: const _FitLabel('认识'),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Expanded(
                 child: FilledButton.icon(
                   style: FilledButton.styleFrom(
                     backgroundColor: scheme.errorContainer,
                     foregroundColor: scheme.onErrorContainer,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    minimumSize: const Size(0, kMinTouchTarget),
                   ),
                   onPressed: onUnknown,
-                  icon: const Icon(Icons.help_outline),
-                  label: const Text('不认识'),
+                  icon: const Icon(Icons.help_outline, size: 20),
+                  label: const _FitLabel('不认识'),
                 ),
               ),
               const SizedBox(width: 8),
@@ -358,6 +385,21 @@ class _MemoryControls extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 单行标签，宽度不够时等比缩小而不是换行。
+class _FitLabel extends StatelessWidget {
+  const _FitLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(text, maxLines: 1, softWrap: false),
     );
   }
 }

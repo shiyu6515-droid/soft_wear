@@ -235,6 +235,7 @@ flutter build apk --debug
 | 版本号 | `pubspec.yaml` 的 `version: 1.0.0+1`（`+` 前是 versionName，后是 versionCode） |
 | 最低 Android 版本 | `android/app/build.gradle` 的 `minSdk`（默认 26 = Android 8.0） |
 | 主题色 | `lib/core/app_theme.dart` 的 `seed` |
+| 签名 | `android/app/debug.p12`（固定 debug 密钥，密码 `android`、别名 `androiddebugkey`），改了它以后旧包就不能覆盖安装；仅用于 debug，正式发布请另建 release keystore |
 | 示例数据 | `lib/state/app_controller.dart` 的 `_seedIfEmpty()` |
 | 推荐权重参数 | `lib/logic/recommender.dart` 的 `computeWeight` |
 

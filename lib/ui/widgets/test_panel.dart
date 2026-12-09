@@ -110,11 +110,15 @@ class _TestPanelState extends ConsumerState<TestPanel> {
                           label: Text(state.showAnswerOnly ? '隐藏答案' : '看答案'),
                         ),
                         const Spacer(),
-                        Text(
-                          '可接受答案 ${entry.word.acceptedAnswers.length} 个',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                              ),
+                        Flexible(
+                          child: Text(
+                            '可接受答案 ${entry.word.acceptedAnswers.length} 个',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
                         ),
                       ],
                     ),
@@ -182,9 +186,14 @@ class _QuestionCard extends StatelessWidget {
                   ),
                 ),
               const Spacer(),
-              Text(
-                '${state.progressLabel} · ${state.scopeShortLabel}',
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
+              Flexible(
+                child: Text(
+                  '${state.progressLabel} · ${state.scopeShortLabel}',
+                  textAlign: TextAlign.right,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
+                ),
               ),
             ],
           ),

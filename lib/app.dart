@@ -30,7 +30,7 @@ class WordCardsApp extends StatelessWidget {
         // 限制系统字体缩放，避免大字号把卡片 / 按钮撑破。
         return MediaQuery(
           data: media.copyWith(
-            textScaler: media.textScaler.clamp(minScaleFactor: 0.85, maxScaleFactor: 1.35),
+            textScaler: media.textScaler.clamp(minScaleFactor: 0.85, maxScaleFactor: 1.2),
           ),
           child: Stack(
             fit: StackFit.expand,
