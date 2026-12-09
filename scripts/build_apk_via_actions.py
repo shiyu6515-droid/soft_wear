@@ -36,6 +36,14 @@ SKIP_PUSH = os.environ.get("SKIP_PUSH") == "1"
 UA = "wordcards-build-helper"
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
 def die(msg: str, code: int = 1):
     print(f"✗ {msg}", flush=True)
     sys.exit(code)
@@ -72,7 +80,7 @@ def _api_once(path: str, method: str, data: dict | None, raw: bool):
         return json.loads(payload or b"{}")
 
 
-def download(url: str, tries: int = 4) -> bytes:
+def download(url: str, tries: int = 6) -> bytes:
     """下载 artifact：签名 URL 不需要（也不该带）Authorization。"""
     last = None
     for attempt in range(tries):
@@ -86,18 +94,19 @@ def download(url: str, tries: int = 4) -> bytes:
     raise last if last else RuntimeError("download failed")
 
 
-def _download_once(url: str) -> bytes:
+def _download_once(url: str, auth: bool = True, depth: int = 0) -> bytes:
+    """手动处理 302：Azure 签名 URL 带上 Authorization 会 401，跳转后必须去掉。"""
     req = urllib.request.Request(url)
     req.add_header("User-Agent", UA)
-    if url.startswith(API):
+    if auth and url.startswith(API):
         req.add_header("Authorization", f"Bearer {TOKEN}")
         req.add_header("Accept", "application/vnd.github+json")
     try:
-        with urllib.request.urlopen(req, timeout=300) as resp:
+        with _OPENER.open(req, timeout=300) as resp:
             return resp.read()
     except urllib.error.HTTPError as e:
-        if e.code in (301, 302, 303, 307, 308):
-            return _download_once(e.headers["Location"])
+        if e.code in (301, 302, 303, 307, 308) and depth < 5:
+            return _download_once(e.headers["Location"], auth=False, depth=depth + 1)
         raise
 
 

@@ -43,8 +43,11 @@ class _TestPanelState extends ConsumerState<TestPanel> {
     ref.listen<AppState>(appControllerProvider, (previous, next) {
       if (previous == null) return;
       if (next.index != previous.index) {
-        _input.text = next.testInput;
-        _focus.unfocus();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _input.text = next.testInput;
+          _focus.unfocus();
+        });
       }
     });
 

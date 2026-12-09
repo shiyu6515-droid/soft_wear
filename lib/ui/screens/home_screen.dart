@@ -29,9 +29,13 @@ class HomeScreen extends ConsumerWidget {
       (previous, next) {
         final message = ref.read(appControllerProvider).notice;
         if (message == null || message.isEmpty) return;
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 2)));
+        // 放到帧后执行：避免 provider 更新恰好发生在构建期间
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 2)));
+        });
       },
     );
 

@@ -91,10 +91,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
     // 数据库首次加载完成（或切换语种）后自动刷新列表
     ref.listen<bool>(appControllerProvider.select((s) => s.ready), (previous, next) {
-      if (previous != true && next) _load();
+      if (previous != true && next) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+      }
     });
     ref.listen<String?>(appControllerProvider.select((s) => s.languageId), (previous, next) {
-      if (previous != null && previous != next) _load();
+      if (previous != null && previous != next) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+      }
     });
 
     return Scaffold(

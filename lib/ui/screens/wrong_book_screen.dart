@@ -87,7 +87,9 @@ class _WrongBookScreenState extends ConsumerState<WrongBookScreen> {
     final hasUnit = state.unitId != null;
 
     ref.listen<bool>(appControllerProvider.select((s) => s.ready), (previous, next) {
-      if (previous != true && next) _load();
+      if (previous != true && next) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+      }
     });
 
     return Scaffold(
