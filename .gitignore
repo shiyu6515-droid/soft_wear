@@ -19,6 +19,8 @@ android/key.properties
 *.apk
 *.aab
 *.wcard
+# 但仓库里要带一个可导入的样例方案
+!samples/*.wcard
 # 系统
 .DS_Store
 Thumbs.db
