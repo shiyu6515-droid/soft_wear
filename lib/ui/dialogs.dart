@@ -44,50 +44,94 @@ Future<String?> showTextPrompt(
   int maxLines = 1,
   String confirmText = '保存',
   bool allowEmpty = false,
-}) async {
-  final controller = TextEditingController(text: initial);
-  final formKey = GlobalKey<FormState>();
-  final result = await showDialog<String>(
+}) {
+  return showDialog<String>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title),
+    builder: (_) => _TextPromptDialog(
+      title: title,
+      label: label,
+      initial: initial,
+      hint: hint,
+      maxLines: maxLines,
+      confirmText: confirmText,
+      allowEmpty: allowEmpty,
+    ),
+  );
+}
+
+/// 输入对话框。
+///
+/// TextEditingController 必须由 State 持有：`showDialog` 的 Future 在调用
+/// `Navigator.pop` 时就完成了，但对话框的退场动画还在跑（键盘收起还会触发
+/// MediaQuery 变化并重建对话框）。如果在 await 之后立刻 dispose，动画期间
+/// 的 TextField 会用到已释放的 controller，抛
+/// "A TextEditingController was used after being disposed"，
+/// 并连带触发 framework 的 `_dependents.isEmpty` 断言。
+class _TextPromptDialog extends StatefulWidget {
+  const _TextPromptDialog({
+    required this.title,
+    required this.label,
+    required this.initial,
+    required this.hint,
+    required this.maxLines,
+    required this.confirmText,
+    required this.allowEmpty,
+  });
+
+  final String title;
+  final String label;
+  final String initial;
+  final String? hint;
+  final int maxLines;
+  final String confirmText;
+  final bool allowEmpty;
+
+  @override
+  State<_TextPromptDialog> createState() => _TextPromptDialogState();
+}
+
+class _TextPromptDialogState extends State<_TextPromptDialog> {
+  late final TextEditingController _controller = TextEditingController(text: widget.initial);
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (_formKey.currentState?.validate() ?? false) {
+      Navigator.of(context).pop(_controller.text.trim());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
       content: Form(
-        key: formKey,
+        key: _formKey,
         child: TextFormField(
-          controller: controller,
+          controller: _controller,
           autofocus: true,
-          maxLines: maxLines,
-          textInputAction: maxLines > 1 ? TextInputAction.newline : TextInputAction.done,
-          decoration: InputDecoration(labelText: label, hintText: hint),
+          maxLines: widget.maxLines,
+          textInputAction: widget.maxLines > 1 ? TextInputAction.newline : TextInputAction.done,
+          decoration: InputDecoration(labelText: widget.label, hintText: widget.hint),
           validator: (value) {
-            if (allowEmpty) return null;
+            if (widget.allowEmpty) return null;
             if (value == null || value.trim().isEmpty) return '不能为空';
             return null;
           },
-          onFieldSubmitted: maxLines > 1
-              ? null
-              : (_) {
-                  if (formKey.currentState?.validate() ?? false) {
-                    Navigator.of(ctx).pop(controller.text.trim());
-                  }
-                },
+          onFieldSubmitted: widget.maxLines > 1 ? null : (_) => _submit(),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('取消')),
-        FilledButton(
-          onPressed: () {
-            if (formKey.currentState?.validate() ?? false) {
-              Navigator.of(ctx).pop(controller.text.trim());
-            }
-          },
-          child: Text(confirmText),
-        ),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('取消')),
+        FilledButton(onPressed: _submit, child: Text(widget.confirmText)),
       ],
-    ),
-  );
-  controller.dispose();
-  return result;
+    );
+  }
 }
 
 /// 单元删除的处理方式。

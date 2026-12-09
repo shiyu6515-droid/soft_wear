@@ -186,6 +186,7 @@ class AppController extends Notifier<AppState> {
   }
 
   Future<void> selectLanguage(String languageId) async {
+    final languages = await _db.listLanguages();
     final books = await _db.listWordBooks(languageId);
     final wordbookId = books.isEmpty ? null : books.first.id;
     final units = wordbookId == null ? const <UnitFolder>[] : await _db.listUnits(wordbookId);
@@ -195,6 +196,7 @@ class AppController extends Notifier<AppState> {
         ? const ScopeStats()
         : await _db.scopeStats(wordbookId: wordbookId, unitId: null);
     state = state.copyWith(
+      languages: languages,
       languageId: languageId,
       wordbooks: books,
       wordbookId: wordbookId,
@@ -212,10 +214,14 @@ class AppController extends Notifier<AppState> {
   }
 
   Future<void> selectWordBook(String wordbookId) async {
+    final languageId = state.languageId;
+    final wordbooks =
+        languageId == null ? state.wordbooks : await _db.listWordBooks(languageId);
     final units = await _db.listUnits(wordbookId);
     final entries = await _db.listEntries(wordbookId: wordbookId, unitId: null);
     final stats = await _db.scopeStats(wordbookId: wordbookId, unitId: null);
     state = state.copyWith(
+      wordbooks: wordbooks,
       wordbookId: wordbookId,
       units: units,
       unitId: null,
