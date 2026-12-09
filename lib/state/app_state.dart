@@ -35,8 +35,6 @@ class AppState {
     this.testInput = '',
     this.verdict,
     this.verdictAnswer = '',
-    this.notice,
-    this.noticeSeq = 0,
     this.showAnswerOnly = false,
   });
 
@@ -61,10 +59,6 @@ class AppState {
   final String testInput;
   final Verdict? verdict;
   final String verdictAnswer;
-
-  /// 一次性提示（SnackBar 用），变化时靠 noticeSeq 触发。
-  final String? notice;
-  final int noticeSeq;
 
   /// 当前词是否已经翻到背面（测试模式问「看答案」用）。
   final bool showAnswerOnly;
@@ -153,8 +147,6 @@ class AppState {
     String? testInput,
     Object? verdict = _unset,
     String? verdictAnswer,
-    Object? notice = _unset,
-    int? noticeSeq,
     bool? showAnswerOnly,
   }) {
     return AppState(
@@ -174,8 +166,6 @@ class AppState {
       testInput: testInput ?? this.testInput,
       verdict: verdict == _unset ? this.verdict : verdict as Verdict?,
       verdictAnswer: verdictAnswer ?? this.verdictAnswer,
-      notice: notice == _unset ? this.notice : notice as String?,
-      noticeSeq: noticeSeq ?? this.noticeSeq,
       showAnswerOnly: showAnswerOnly ?? this.showAnswerOnly,
     );
   }

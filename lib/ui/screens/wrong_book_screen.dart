@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/app_database.dart';
 import '../../data/models.dart';
 import '../../state/app_controller.dart';
+import '../../state/notice.dart';
 import 'wrong_practice_screen.dart';
 
 enum WrongFilter { current, book, all }
@@ -66,9 +67,10 @@ class _WrongBookScreenState extends ConsumerState<WrongBookScreen> {
     await ref.read(appControllerProvider.notifier).removeFromWrongBook(entry.word.id);
     await _load();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('已把「${entry.word.term}」移出错题本')),
-    );
+    ref.read(noticeProvider.notifier).show(
+          '已把「${entry.word.term}」移出错题本',
+          kind: NoticeKind.success,
+        );
   }
 
   void _practice() {

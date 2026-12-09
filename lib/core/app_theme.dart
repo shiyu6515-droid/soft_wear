@@ -63,3 +63,31 @@ class AppTheme {
     );
   }
 }
+
+
+/// 语义色：成功（绿）/ 失败与负反馈（橙红）。
+///
+/// Material 3 的 tertiary/error 配色会随种子色变化，语义不直观，
+/// 这里给题库类应用一套稳定的固定色，浅色/深色各一份。
+class SemanticColors {
+  const SemanticColors._();
+
+  static bool _dark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  /// 成功背景：浅绿 / 深绿黑。
+  static Color successBg(BuildContext context) =>
+      _dark(context) ? const Color(0xFF12351F) : const Color(0xFFE6F4EA);
+
+  /// 成功前景：深绿 / 亮绿。
+  static Color successFg(BuildContext context) =>
+      _dark(context) ? const Color(0xFFA5E8B8) : const Color(0xFF1B5E20);
+
+  /// 失败背景：浅橙 / 深橙棕。
+  static Color warningBg(BuildContext context) =>
+      _dark(context) ? const Color(0xFF44210F) : const Color(0xFFFFE8D6);
+
+  /// 失败前景：橙红。
+  static Color warningFg(BuildContext context) =>
+      _dark(context) ? const Color(0xFFFFB59A) : const Color(0xFFB53A00);
+}

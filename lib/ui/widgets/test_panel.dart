@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_theme.dart';
 import '../../core/responsive.dart';
 import '../../state/app_controller.dart';
 import '../../state/app_state.dart';
@@ -247,10 +248,10 @@ class _VerdictCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final correct = state.verdict == Verdict.correct;
-    final bg = correct ? scheme.tertiaryContainer : scheme.errorContainer;
-    final fg = correct ? scheme.onTertiaryContainer : scheme.onErrorContainer;
+    // 正确=绿，错误=橙红（固定语义色，不随主题种子色漂移）
+    final bg = correct ? SemanticColors.successBg(context) : SemanticColors.warningBg(context);
+    final fg = correct ? SemanticColors.successFg(context) : SemanticColors.warningFg(context);
     final word = state.currentWord!;
 
     return Container(

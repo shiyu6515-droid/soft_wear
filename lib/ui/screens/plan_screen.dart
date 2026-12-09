@@ -9,6 +9,7 @@ import '../../data/app_database.dart';
 import '../../logic/file_gateway.dart';
 import '../../logic/plan_pack.dart';
 import '../../state/app_controller.dart';
+import '../../state/notice.dart';
 import '../dialogs.dart';
 
 /// 方案管理：一键打包、一键导入还原、自动备份恢复。
@@ -36,18 +37,9 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     setState(() => _backups = files);
   }
 
-  void _toast(String message, {bool error = false}) {
+  void _toast(String message, {NoticeKind kind = NoticeKind.success}) {
     if (!mounted) return;
-    final scheme = Theme.of(context).colorScheme;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: error ? scheme.errorContainer : null,
-          duration: const Duration(seconds: 4),
-        ),
-      );
+    ref.read(noticeProvider.notifier).show(message, kind: kind);
   }
 
   // ---------------------------------------------------------------------------
@@ -57,7 +49,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   Future<void> _export() async {
     final state = ref.read(appControllerProvider);
     if (state.wordbookId == null) {
-      _toast('还没有可打包的词库');
+      _toast('还没有可打包的词库', kind: NoticeKind.error);
       return;
     }
     final choice = await showExportDialog(context, hasUnit: state.unitId != null);
@@ -79,14 +71,20 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
           bytes: package.bytes,
           dialogTitle: '保存单词方案',
         );
-        _toast(switch (outcome) {
-          SaveOutcome.saved => '已保存 ${package.fileName}（${package.wordCount} 词）',
-          SaveOutcome.shared => '已打开分享面板',
-          SaveOutcome.cancelled => '已取消',
-        });
+        switch (outcome) {
+          case SaveOutcome.saved:
+            _toast('已保存 ${package.fileName}（${package.wordCount} 词）');
+            break;
+          case SaveOutcome.shared:
+            _toast('已打开分享面板');
+            break;
+          case SaveOutcome.cancelled:
+            _toast('已取消', kind: NoticeKind.info);
+            break;
+        }
       }
     } catch (e) {
-      _toast('打包失败：$e', error: true);
+      _toast('打包失败：$e', kind: NoticeKind.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -104,10 +102,10 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     try {
       plan = PlanPacker.parse(picked.bytes);
     } on FormatException catch (e) {
-      _toast('文件校验不通过：${e.message}', error: true);
+      _toast('文件校验不通过：${e.message}', kind: NoticeKind.error);
       return;
     } catch (e) {
-      _toast('无法读取该文件：$e', error: true);
+      _toast('无法读取该文件：$e', kind: NoticeKind.error);
       return;
     }
     if (!mounted) return;
@@ -137,7 +135,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       await _loadBackups();
       _toast('导入完成，错题本与推荐权重已恢复。原数据已备份：${p.basename(backupPath)}');
     } catch (e) {
-      _toast('导入失败，已回滚原数据：$e', error: true);
+      _toast('导入失败，已回滚原数据：$e', kind: NoticeKind.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -155,9 +153,9 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     try {
       await ref.read(appControllerProvider.notifier).restoreBackupFile(file.path);
       await _loadBackups();
-      _toast('已恢复备份');
+      _toast('已恢复备份', kind: NoticeKind.success);
     } catch (e) {
-      _toast('恢复失败：$e', error: true);
+      _toast('恢复失败：$e', kind: NoticeKind.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

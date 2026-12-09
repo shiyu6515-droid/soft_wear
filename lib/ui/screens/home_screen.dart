@@ -23,22 +23,6 @@ class HomeScreen extends ConsumerWidget {
     final state = ref.watch(appControllerProvider);
     final layout = LayoutSpec.of(context);
 
-    // 一次性提示
-    ref.listen<int>(
-      appControllerProvider.select((s) => s.noticeSeq),
-      (previous, next) {
-        final message = ref.read(appControllerProvider).notice;
-        if (message == null || message.isEmpty) return;
-        // 放到帧后执行：避免 provider 更新恰好发生在构建期间
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!context.mounted) return;
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 2)));
-        });
-      },
-    );
-
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {

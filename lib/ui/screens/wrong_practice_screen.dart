@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_theme.dart';
 import '../../data/app_database.dart';
 import '../../data/models.dart';
+import '../../state/notice.dart';
 
 /// 只测错题：按顺序过一遍选中的错题，答对 3 次会自动移出错题本。
-class WrongPracticeScreen extends StatefulWidget {
+class WrongPracticeScreen extends ConsumerStatefulWidget {
   const WrongPracticeScreen({super.key, required this.entries});
 
   final List<WrongEntry> entries;
 
   @override
-  State<WrongPracticeScreen> createState() => _WrongPracticeScreenState();
+  ConsumerState<WrongPracticeScreen> createState() => _WrongPracticeScreenState();
 }
 
-class _WrongPracticeScreenState extends State<WrongPracticeScreen> {
+class _WrongPracticeScreenState extends ConsumerState<WrongPracticeScreen> {
   late final TextEditingController _input = TextEditingController();
   final FocusNode _focus = FocusNode();
   int _index = 0;
@@ -35,7 +38,7 @@ class _WrongPracticeScreenState extends State<WrongPracticeScreen> {
     if (_saving) return;
     final text = _input.text;
     if (text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('先输入答案')));
+      ref.read(noticeProvider.notifier).show('先输入答案', kind: NoticeKind.error);
       return;
     }
     setState(() => _saving = true);
@@ -130,7 +133,9 @@ class _WrongPracticeScreenState extends State<WrongPracticeScreen> {
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: _correct! ? scheme.tertiaryContainer : scheme.errorContainer,
+                            color: _correct!
+                                ? SemanticColors.successBg(context)
+                                : SemanticColors.warningBg(context),
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Column(
@@ -140,14 +145,18 @@ class _WrongPracticeScreenState extends State<WrongPracticeScreen> {
                                 _correct! ? '正确' : '错误',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
-                                  color: _correct! ? scheme.onTertiaryContainer : scheme.onErrorContainer,
+                                  color: _correct!
+                                      ? SemanticColors.successFg(context)
+                                      : SemanticColors.warningFg(context),
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 '正确答案：$_answer',
                                 style: TextStyle(
-                                  color: _correct! ? scheme.onTertiaryContainer : scheme.onErrorContainer,
+                                  color: _correct!
+                                      ? SemanticColors.successFg(context)
+                                      : SemanticColors.warningFg(context),
                                 ),
                               ),
                               if (_correct! && _current.stat.correctStreak + 1 >= 3)

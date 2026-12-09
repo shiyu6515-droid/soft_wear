@@ -9,6 +9,7 @@ import '../logic/plan_pack.dart';
 import '../logic/recommender.dart';
 import '../logic/word_import.dart';
 import 'app_state.dart';
+import 'notice.dart';
 
 final Provider<AppDatabase> databaseProvider = Provider<AppDatabase>((ref) => AppDatabase.instance);
 
@@ -322,7 +323,10 @@ class AppController extends Notifier<AppState> {
     if (state.entries.isNotEmpty) {
       _jumpTo((state.index + 1) % state.entries.length);
     }
-    _notify(known ? '已记录：认识' : '已记录：不认识，已加入错题本');
+    _notify(
+      known ? '已记录：认识' : '已记录：不认识，已加入错题本',
+      kind: known ? NoticeKind.success : NoticeKind.error,
+    );
   }
 
   /// 测试模式：提交答案。
@@ -331,7 +335,7 @@ class AppController extends Notifier<AppState> {
     if (entry == null) return;
     final input = state.testInput;
     if (input.trim().isEmpty) {
-      _notify('先输入答案再提交');
+      _notify('先输入答案再提交', kind: NoticeKind.error);
       return;
     }
     final correct = entry.word.accepts(input);
@@ -635,8 +639,8 @@ class AppController extends Notifier<AppState> {
   // 内部工具
   // ---------------------------------------------------------------------------
 
-  void _notify(String message) {
-    state = state.copyWith(notice: message, noticeSeq: state.noticeSeq + 1);
+  void _notify(String message, {NoticeKind kind = NoticeKind.info}) {
+    ref.read(noticeProvider.notifier).show(message, kind: kind);
   }
 
   Future<void> _persist() async {

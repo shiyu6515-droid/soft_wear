@@ -12,6 +12,7 @@ import '../../logic/file_gateway.dart';
 import '../../logic/word_export.dart';
 import '../../logic/word_import.dart';
 import '../../state/app_controller.dart';
+import '../../state/notice.dart';
 import '../dialogs.dart';
 import 'word_editor_screen.dart';
 
@@ -210,11 +211,11 @@ class _BookScreenState extends ConsumerState<BookScreen> {
     try {
       drafts = WordFileParser.parse(content, isJson: looksJson);
     } catch (e) {
-      _toast('解析失败：$e');
+      _toast('解析失败：$e', kind: NoticeKind.error);
       return;
     }
     if (drafts.isEmpty) {
-      _toast('文件里没有可导入的单词');
+      _toast('文件里没有可导入的单词', kind: NoticeKind.error);
       return;
     }
     if (!mounted) return;
@@ -230,7 +231,7 @@ class _BookScreenState extends ConsumerState<BookScreen> {
           refreshAfter: false,
         );
     await _refreshAll();
-    _toast('已导入 $count 个单词');
+    _toast('已导入 $count 个单词', kind: NoticeKind.success);
   }
 
   Future<({String? unitId, bool useFileUnit})?> _chooseImportTarget(List<DraftWord> drafts) async {
@@ -291,7 +292,7 @@ class _BookScreenState extends ConsumerState<BookScreen> {
   Future<void> _exportWords({required bool asCsv}) async {
     final words = await _db.listWords(wordbookId: widget.book.id);
     if (words.isEmpty) {
-      _toast('词库还是空的');
+      _toast('词库还是空的', kind: NoticeKind.error);
       return;
     }
     final unitNames = {for (final u in _units) u.id: u.name};
@@ -307,11 +308,17 @@ class _BookScreenState extends ConsumerState<BookScreen> {
       bytes: Uint8List.fromList(utf8.encode(content)),
       dialogTitle: '导出词库',
     );
-    _toast(switch (outcome) {
-      SaveOutcome.saved => '已保存 $fileName',
-      SaveOutcome.shared => '已打开分享面板',
-      SaveOutcome.cancelled => '已取消',
-    });
+    switch (outcome) {
+      case SaveOutcome.saved:
+        _toast('已保存 $fileName', kind: NoticeKind.success);
+        break;
+      case SaveOutcome.shared:
+        _toast('已打开分享面板', kind: NoticeKind.success);
+        break;
+      case SaveOutcome.cancelled:
+        _toast('已取消', kind: NoticeKind.info);
+        break;
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -325,7 +332,7 @@ class _BookScreenState extends ConsumerState<BookScreen> {
     await ref.read(appControllerProvider.notifier).refresh();
     if (!mounted) return;
     setState(() {});
-    _toast('已重命名');
+    _toast('已重命名', kind: NoticeKind.success);
   }
 
   Future<void> _deleteBook() async {
@@ -343,11 +350,9 @@ class _BookScreenState extends ConsumerState<BookScreen> {
     Navigator.of(context).pop(true);
   }
 
-  void _toast(String message) {
+  void _toast(String message, {NoticeKind kind = NoticeKind.info}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    ref.read(noticeProvider.notifier).show(message, kind: kind);
   }
 
   // ---------------------------------------------------------------------------
