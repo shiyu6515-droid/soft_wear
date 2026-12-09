@@ -73,7 +73,8 @@ AppState _state({
   );
 }
 
-Future<void> _pumpApp(WidgetTester tester, AppState state, Size size) async {
+/// 模拟系统大字号（真机常见 1.2–1.3），用于兜住文字溢出。
+Future<void> _pumpApp(WidgetTester tester, AppState state, Size size, {double textScale = 1.0}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
@@ -84,6 +85,13 @@ Future<void> _pumpApp(WidgetTester tester, AppState state, Size size) async {
       overrides: [appControllerProvider.overrideWith(() => _FakeController(state))],
       child: MaterialApp(
         theme: AppTheme.light(),
+        builder: (context, child) {
+          final media = MediaQuery.of(context);
+          return MediaQuery(
+            data: media.copyWith(textScaler: TextScaler.linear(media.textScaler.scale(1) * textScale)),
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
         home: const HomeScreen(),
       ),
     ),
@@ -125,6 +133,21 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('回答错误'), findsOneWidget);
     expect(find.text('下一题'), findsOneWidget);
+  });
+
+  testWidgets('大字号下记忆模式不溢出（1.2 倍）', (tester) async {
+    await _pumpApp(tester, _state(), const Size(400, 800), textScale: 1.2);
+    expect(tester.takeException(), isNull, reason: '大字号不应产生溢出/裁剪异常');
+  });
+
+  testWidgets('大字号下测试模式不溢出（1.2 倍）', (tester) async {
+    await _pumpApp(
+      tester,
+      _state(mode: StudyMode.test, verdict: Verdict.correct),
+      const Size(400, 800),
+      textScale: 1.2,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('空范围显示提示而不是崩溃', (tester) async {
