@@ -141,7 +141,15 @@ def main():
         auth_url = f"https://x-access-token:{TOKEN}@github.com/{REPO}.git"
         run(["git", "remote", "remove", "origin"], check=False, capture_output=True)
         run(["git", "remote", "add", "origin", f"https://github.com/{REPO}.git"])
-        run(["git", "push", "--force", auth_url, f"HEAD:refs/heads/{BRANCH}"])
+        for attempt in range(5):
+            try:
+                run(["git", "push", "--force", auth_url, f"HEAD:refs/heads/{BRANCH}"])
+                break
+            except subprocess.CalledProcessError as e:
+                if attempt == 4:
+                    die(f"git push 连续失败（VPN/TLS 不稳）：exit {e.returncode}")
+                print(f"… push 失败，{5 + attempt * 5}s 后重试", flush=True)
+                time.sleep(5 + attempt * 5)
 
     # 3) 等工作流跑完
     print("… 等待 Actions 启动", flush=True)
@@ -160,7 +168,12 @@ def main():
             print(f"… 网络抖动（{type(e).__name__}），继续重试", flush=True)
             time.sleep(10)
             continue
-        candidates = [r for r in runs if r["head_sha"] == head or r["head_branch"] == BRANCH]
+        # 只认这次提交对应的 run，避免匹配到历史失败记录
+        candidates = [r for r in runs if r["head_sha"] == head]
+        if not candidates:
+            print(f"… 还没看到 {head[:7]} 的 run，继续等", flush=True)
+            time.sleep(15)
+            continue
         if candidates:
             run_id = candidates[0]["id"]
             status, concl = candidates[0]["status"], candidates[0]["conclusion"]

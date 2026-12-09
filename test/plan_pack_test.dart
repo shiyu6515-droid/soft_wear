@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wordcards/logic/plan_pack.dart';
 import 'package:wordcards/logic/word_import.dart';
@@ -123,12 +125,34 @@ void main() {
       expect(parsed.scopeLabel, '英语 / 四级词汇 / 单元 1');
     });
 
-    test('数据被篡改时校验失败', () {
+    test('data.json 被篡改时 sha256 校验失败', () {
       final package = PlanPacker.build(raw: sampleRaw(), scopeType: PlanScopeType.full);
-      // 直接改一个字节，ZIP 解压会失败或校验不通过，两种都属于「拒绝导入」
-      final corrupted = Uint8List.fromList(package.bytes);
-      corrupted[corrupted.length - 10] = corrupted[corrupted.length - 10] ^ 0xFF;
-      expect(() => PlanPacker.parse(corrupted), throwsA(isA<FormatException>()));
+      // 重新打一个包：只改 data.json 内容，manifest 里的 sha256 保持原值
+      final decoded = ZipDecoder().decodeBytes(package.bytes);
+      final out = Archive();
+      for (final f in decoded.files) {
+        final bytes = <int>[...(f.content as List<int>)];
+        if (f.name == 'data.json') {
+          final text = utf8.decode(bytes).replaceFirst('apple', 'app1e');
+          final tampered = utf8.encode(text);
+          out.addFile(ArchiveFile(f.name, tampered.length, tampered));
+        } else {
+          out.addFile(ArchiveFile(f.name, bytes.length, bytes));
+        }
+      }
+      final tamperedBytes = Uint8List.fromList(ZipEncoder().encode(out)!);
+      expect(() => PlanPacker.parse(tamperedBytes), throwsA(isA<FormatException>()));
+    });
+
+    test('仓库里的样例 .wcard 能被解析', () {
+      final file = File('samples/sample-full-plan.wcard');
+      expect(file.existsSync(), isTrue, reason: '样例文件缺失：samples/sample-full-plan.wcard');
+      final plan = PlanPacker.parse(file.readAsBytesSync());
+      expect(plan.wordCount, 10);
+      expect(plan.bookCount, 1);
+      expect(plan.unitCount, 2);
+      expect(plan.tables['word_stats']!.length, 7);
+      expect(plan.tables['wrong_records']!.length, 4);
     });
 
     test('单 JSON 方案也能导入', () {

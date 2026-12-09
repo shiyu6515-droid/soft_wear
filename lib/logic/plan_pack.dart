@@ -20,6 +20,15 @@ extension PlanScopeTypeX on PlanScopeType {
       };
 }
 
+/// 方案文件格式 / 版本 / 校验错误。
+///
+/// 继承 [FormatException]，调用方（UI、测试）继续按 FormatException 处理；
+/// 同时能和 `archive` 包内部抛出的 FormatException 区分开，
+/// 这样「不是 ZIP」才能正确回退到单 JSON 方案。
+class PlanFormatException extends FormatException {
+  const PlanFormatException(String message) : super(message);
+}
+
 /// 待保存 / 分享的方案文件。
 class PlanPackage {
   const PlanPackage({
@@ -184,7 +193,7 @@ class PlanPacker {
     archive.addFile(ArchiveFile('data.json', dataBytes.length, dataBytes));
     final zipped = ZipEncoder().encode(archive);
     if (zipped == null) {
-      throw const FormatException('打包失败：无法生成 ZIP 数据');
+      throw const PlanFormatException('打包失败：无法生成 ZIP 数据');
     }
 
     final safeName = _safeFileName(
@@ -209,7 +218,7 @@ class PlanPacker {
   /// 解析 .wcard（ZIP）或单 JSON 方案。
   static ParsedPlan parse(Uint8List bytes) {
     if (bytes.isEmpty) {
-      throw const FormatException('文件为空');
+      throw const PlanFormatException('文件为空');
     }
 
     // 先尝试 ZIP
@@ -223,43 +232,44 @@ class PlanPacker {
         if (f.name == 'data.json') dataFile = f;
       }
       if (manifestFile == null || dataFile == null) {
-        throw const FormatException('方案文件缺少 manifest.json 或 data.json');
+        throw const PlanFormatException('方案文件缺少 manifest.json 或 data.json');
       }
       final manifestJson = _decodeMap(_fileBytes(manifestFile));
       final dataJson = _decodeMap(_fileBytes(dataFile));
       _verify(manifestJson, dataJson, _fileBytes(dataFile));
       return _toPlan(manifestJson, dataJson);
-    } on FormatException {
+    } on PlanFormatException {
       rethrow;
     } catch (_) {
-      // 不是 ZIP，尝试当作 JSON 方案
+      // 不是 ZIP（archive 抛的也是 FormatException），继续尝试单 JSON 方案
     }
 
+    Map<String, Object?> json;
     try {
-      final json = _decodeMap(bytes);
-      if (json.containsKey('tables') && json.containsKey('schemaVersion')) {
-        final version = (json['schemaVersion'] as num?)?.toInt() ?? 0;
-        if (version <= 0) {
-          throw const FormatException('方案文件缺少 schemaVersion');
-        }
-        if (version > AppInfo.schemaVersion) {
-          throw FormatException(
-            '方案版本 ($version) 高于当前应用支持的版本 (${AppInfo.schemaVersion})，请升级应用',
-          );
-        }
-        final manifestJson = <String, Object?>{
-          'format': formatName,
-          'schemaVersion': json['schemaVersion'],
-          'appVersion': json['appVersion'] ?? '',
-          'exportedAt': json['exportedAt'] ?? '',
-          'scope': json['scope'] ?? const <String, Object?>{'type': 'full'},
-        };
-        return _toPlan(manifestJson, json);
-      }
+      json = _decodeMap(bytes);
     } catch (_) {
-      // 落到统一报错
+      throw const PlanFormatException('无法识别的文件格式，请选择 .wcard 或方案 JSON 文件');
     }
-    throw const FormatException('无法识别的文件格式，请选择 .wcard 或方案 JSON 文件');
+    if (!json.containsKey('tables') || !json.containsKey('schemaVersion')) {
+      throw const PlanFormatException('无法识别的文件格式，请选择 .wcard 或方案 JSON 文件');
+    }
+    final version = (json['schemaVersion'] as num?)?.toInt() ?? 0;
+    if (version <= 0) {
+      throw const PlanFormatException('方案文件缺少 schemaVersion');
+    }
+    if (version > AppInfo.schemaVersion) {
+      throw PlanFormatException(
+        '方案版本 ($version) 高于当前应用支持的版本 (${AppInfo.schemaVersion})，请升级应用',
+      );
+    }
+    final manifestJson = <String, Object?>{
+      'format': formatName,
+      'schemaVersion': json['schemaVersion'],
+      'appVersion': json['appVersion'] ?? '',
+      'exportedAt': json['exportedAt'] ?? '',
+      'scope': json['scope'] ?? const <String, Object?>{'type': 'full'},
+    };
+    return _toPlan(manifestJson, json);
   }
 
   static void _verify(
@@ -268,11 +278,11 @@ class PlanPacker {
     Uint8List dataBytes,
   ) {
     if ('${manifest['format']}' != formatName) {
-      throw const FormatException('不是单词方案文件（format 不匹配）');
+      throw const PlanFormatException('不是单词方案文件（format 不匹配）');
     }
     final version = (manifest['schemaVersion'] as num?)?.toInt() ?? 0;
     if (version <= 0) {
-      throw const FormatException('方案文件缺少 schemaVersion');
+      throw const PlanFormatException('方案文件缺少 schemaVersion');
     }
     if (version > AppInfo.schemaVersion) {
       throw FormatException('方案版本 ($version) 高于当前应用支持的版本 (${AppInfo.schemaVersion})，请升级应用');
@@ -282,18 +292,18 @@ class PlanPacker {
       final expected = '${checksum['value']}';
       final actual = sha256.convert(dataBytes).toString();
       if (expected.isNotEmpty && expected != actual) {
-        throw const FormatException('方案文件校验失败（数据可能被截断或修改）');
+        throw const PlanFormatException('方案文件校验失败（数据可能被截断或修改）');
       }
     }
     if (data['tables'] is! Map) {
-      throw const FormatException('方案文件缺少数据表');
+      throw const PlanFormatException('方案文件缺少数据表');
     }
   }
 
   static ParsedPlan _toPlan(Map<String, Object?> manifest, Map<String, Object?> data) {
     final rawTables = data['tables'];
     if (rawTables is! Map) {
-      throw const FormatException('方案文件缺少数据表');
+      throw const PlanFormatException('方案文件缺少数据表');
     }
     final tables = <String, List<Map<String, Object?>>>{};
     for (final entry in rawTables.entries) {
@@ -322,13 +332,13 @@ class PlanPacker {
     if (content is Uint8List) return content;
     if (content is List<int>) return Uint8List.fromList(content);
     if (content is List) return Uint8List.fromList(content.cast<int>());
-    throw const FormatException('方案文件内容无法读取');
+    throw const PlanFormatException('方案文件内容无法读取');
   }
 
   static Map<String, Object?> _decodeMap(Uint8List bytes) {
     final text = utf8.decode(bytes);
     final decoded = jsonDecode(text);
-    if (decoded is! Map) throw const FormatException('JSON 结构不正确');
+    if (decoded is! Map) throw const PlanFormatException('JSON 结构不正确');
     return decoded.map((k, v) => MapEntry('$k', v));
   }
 
