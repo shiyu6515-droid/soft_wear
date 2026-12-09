@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 仅 debug 构建需要 INTERNET 以便 flutter run 热重载，正式包不联网 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

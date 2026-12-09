@@ -1,0 +1,28 @@
+{
+  "words": [
+    {
+      "term": "apple",
+      "phonetic": "/ˈæpl/",
+      "pos": "n.",
+      "meaning": "苹果",
+      "answers": [
+        "apples"
+      ],
+      "unit": "单元 1"
+    },
+    {
+      "term": "banana",
+      "phonetic": "/bəˈnɑːnə/",
+      "pos": "n.",
+      "meaning": "香蕉",
+      "unit": "单元 1"
+    },
+    {
+      "term": "cherry",
+      "phonetic": "/ˈtʃeri/",
+      "pos": "n.",
+      "meaning": "樱桃",
+      "unit": "单元 2"
+    }
+  ]
+}

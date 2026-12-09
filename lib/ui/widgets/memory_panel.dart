@@ -1,0 +1,392 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/responsive.dart';
+import '../../data/models.dart';
+import '../../state/app_controller.dart';
+import '../../state/app_state.dart';
+import 'flip_card.dart';
+
+/// 记忆模式：可翻转大卡片 + 上一个 / 下一个 / 随机 + 认识 / 不认识。
+class MemoryPanel extends ConsumerWidget {
+  const MemoryPanel({super.key, required this.layout});
+
+  final LayoutSpec layout;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(appControllerProvider);
+    final controller = ref.read(appControllerProvider.notifier);
+    final entry = state.currentEntry;
+
+    if (entry == null) {
+      return const EmptyScopeHint();
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final target = layout.maxCardSize();
+        // 给进度条和操作按钮预留空间；屏幕极矮（手机横屏）时整体可滚动，不硬挤。
+        final reserved = layout.isPhone ? 168.0 : 200.0;
+        final maxH = math.max(0.0, constraints.maxHeight - reserved);
+        final width = math.min(target.width, constraints.maxWidth);
+        final height = math.min(target.height, maxH);
+
+        final card = SizedBox(
+          width: width,
+          height: height,
+          child: FlipCard(
+            flipped: state.flipped,
+            onTap: controller.flip,
+            front: _CardFront(entry: entry),
+            back: _CardBack(entry: entry),
+          ),
+        );
+
+        final controls = Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _ProgressBar(state: state),
+            _MemoryControls(
+              state: state,
+              onPrevious: controller.previous,
+              onNext: controller.next,
+              onRandom: controller.randomNext,
+              onFlip: controller.flip,
+              onKnown: () => controller.markKnown(true),
+              onUnknown: () => controller.markKnown(false),
+            ),
+          ],
+        );
+
+        if (constraints.maxHeight < 420) {
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: SizedBox(
+                    width: width,
+                    height: math.max(height, 200),
+                    child: FlipCard(
+                      flipped: state.flipped,
+                      onTap: controller.flip,
+                      front: _CardFront(entry: entry),
+                      back: _CardBack(entry: entry),
+                    ),
+                  ),
+                ),
+                controls,
+              ],
+            ),
+          );
+        }
+
+        return Column(
+          children: [
+            Expanded(child: Center(child: card)),
+            controls,
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CardFront extends StatelessWidget {
+  const _CardFront({required this.entry});
+
+  final WordEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return CardFace(
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final fontSize = (c.maxHeight * 0.22).clamp(26.0, 76.0);
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                entry.word.term,
+                textAlign: TextAlign.center,
+                softWrap: true,
+                style: TextStyle(
+                  fontSize: fontSize,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                  height: 1.15,
+                  color: scheme.onPrimaryContainer,
+                ),
+              ),
+              if (entry.word.phonetic.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  entry.word.phonetic,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: scheme.onPrimaryContainer.withOpacity(0.7),
+                      ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.touch_app_outlined, size: 16, color: scheme.onPrimaryContainer.withOpacity(0.6)),
+                  const SizedBox(width: 6),
+                  Text(
+                    '点击卡片查看释义',
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: scheme.onPrimaryContainer.withOpacity(0.6),
+                        ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _CardBack extends StatelessWidget {
+  const _CardBack({required this.entry});
+
+  final WordEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final word = entry.word;
+    return CardFace(
+      gradient: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            word.term,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: scheme.primary,
+                ),
+          ),
+          if (word.phonetic.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(word.phonetic, style: Theme.of(context).textTheme.bodyLarge),
+          ],
+          if (word.partOfSpeech.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: scheme.secondaryContainer,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                word.partOfSpeech,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.onSecondaryContainer),
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          Text(
+            word.meaning.isEmpty ? '（未填写释义）' : word.meaning,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.5),
+          ),
+          if (word.answers.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              '可接受答案：${word.answers.join(' / ')}',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Text(
+            _statusText(entry),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _statusText(WordEntry entry) {
+    final s = entry.stat;
+    final parts = <String>[];
+    if (s.wrongCount > 0) parts.add('错 ${s.wrongCount} 次');
+    if (s.correctStreak > 0) parts.add('连对 ${s.correctStreak} 次');
+    if (s.inWrongBook) parts.add('在错题本');
+    if (s.mastered) parts.add('已掌握');
+    return parts.isEmpty ? '点击卡片翻回正面' : parts.join(' · ');
+  }
+}
+
+class _ProgressBar extends StatelessWidget {
+  const _ProgressBar({required this.state});
+
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+      child: Column(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: state.progressValue,
+              minHeight: 6,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(state.progressLabel, style: Theme.of(context).textTheme.labelMedium),
+              Text(
+                state.scopeShortLabel,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MemoryControls extends StatelessWidget {
+  const _MemoryControls({
+    required this.state,
+    required this.onPrevious,
+    required this.onNext,
+    required this.onRandom,
+    required this.onFlip,
+    required this.onKnown,
+    required this.onUnknown,
+  });
+
+  final AppState state;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+  final VoidCallback onRandom;
+  final VoidCallback onFlip;
+  final VoidCallback onKnown;
+  final VoidCallback onUnknown;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: onPrevious,
+                  icon: const Icon(Icons.chevron_left),
+                  label: const Text('上一个'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  onPressed: onFlip,
+                  icon: const Icon(Icons.flip),
+                  label: const Text('翻转'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: onNext,
+                  icon: const Icon(Icons.chevron_right),
+                  label: const Text('下一个'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: scheme.tertiaryContainer,
+                    foregroundColor: scheme.onTertiaryContainer,
+                  ),
+                  onPressed: onKnown,
+                  icon: const Icon(Icons.check_circle_outline),
+                  label: const Text('认识'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: scheme.errorContainer,
+                    foregroundColor: scheme.onErrorContainer,
+                  ),
+                  onPressed: onUnknown,
+                  icon: const Icon(Icons.help_outline),
+                  label: const Text('不认识'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton.filledTonal(
+                onPressed: onRandom,
+                icon: const Icon(Icons.shuffle),
+                tooltip: '随机下一个',
+                constraints: const BoxConstraints(minWidth: kMinTouchTarget, minHeight: kMinTouchTarget),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 当前范围没有单词时的提示。
+class EmptyScopeHint extends StatelessWidget {
+  const EmptyScopeHint({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.inbox_outlined, size: 56, color: scheme.outline),
+            const SizedBox(height: 12),
+            Text('这个范围还没有单词', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 6),
+            Text(
+              '去「词库管理」添加或导入单词，或切换到其他单元',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

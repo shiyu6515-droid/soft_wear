@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "exportedAt": "2026-12-09T20:40:00.000",
+  "scope": {
+    "type": "full"
+  },
+  "tables": {
+    "languages": [
+      {
+        "id": "lang_demo_en",
+        "name": "英语",
+        "code": "en",
+        "created_at": 1765000000000,
+        "sort_order": 0
+      }
+    ],
+    "wordbooks": [
+      {
+        "id": "book_demo_cet4",
+        "language_id": "lang_demo_en",
+        "name": "四级词汇",
+        "created_at": 1765000000000,
+        "updated_at": 1765000000000
+      }
+    ],
+    "units": [
+      {
+        "id": "unit_demo_u1",
+        "wordbook_id": "book_demo_cet4",
+        "name": "单元 1",
+        "sort_order": 0,
+        "created_at": 1765000000000,
+        "updated_at": 1765000000000
+      },
+      {
+        "id": "unit_demo_u2",
+        "wordbook_id": "book_demo_cet4",
+        "name": "单元 2",
+        "sort_order": 1,
+        "created_at": 1765000000000,
+        "updated_at": 1765000000000
+      }
+    ],
+    "words": [
+      {
+        "id": "w_demo_1",
+        "language_id": "lang_demo_en",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u1",
+        "term": "abandon",
+        "phonetic": "/əˈbændən/",
+        "part_of_speech": "v.",
+        "meaning": "放弃；抛弃",
+        "answers": "[\"give up\"]",
+        "created_at": 1765000000000,
+        "updated_at": 1765000000000
+      },
+      {
+        "id": "w_demo_2",
+        "language_id": "lang_demo_en",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u1",
+        "term": "benefit",
+        "phonetic": "/ˈbenɪfɪt/",
+        "part_of_speech": "n./v.",
+        "meaning": "利益；受益",
+        "answers": "[\"benefits\"]",
+        "created_at": 1765000000001,
+        "updated_at": 1765000000001
+      },
+      {
+        "id": "w_demo_3",
+        "language_id": "lang_demo_en",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u1",
+        "term": "crucial",
+        "phonetic": "/ˈkruːʃl/",
+        "part_of_speech": "adj.",
+        "meaning": "关键的；至关重要的",
+        "answers": "[]",
+        "created_at": 1765000000002,
+        "updated_at": 1765000000002
+      },
+      {
+        "id": "w_demo_4",
+        "language_id": "lang_demo_en",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u1",
+        "term": "derive",
+        "phonetic": "/dɪˈraɪv/",
+        "part_of_speech": "v.",
+        "meaning": "源自；获得",
+        "answers": "[\"derive from\"]",
+        "created_at": 1765000000003,
+        "updated_at": 1765000000003
+      },
+      {
+        "id": "w_demo_5",
+        "language_id": "lang_demo_en",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u1",
+        "term": "efficient",
+        "phonetic": "/ɪˈfɪʃnt/",
+        "part_of_speech": "adj.",
+        "meaning": "高效的",
+        "answers": "[\"efficiency\"]",
+        "created_at": 1765000000004,
+        "updated_at": 1765000000004
+      },
+      {
+        "id": "w_demo_6",
+        "language_id": "lang_demo_en",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u2",
+        "term": "fluent",
+        "phonetic": "/ˈfluːənt/",
+        "part_of_speech": "adj.",
+        "meaning": "流利的",
+        "answers": "[]",
+        "created_at": 1765000000005,
+        "updated_at": 1765000000005
+      },
+      {
+        "id": "w_demo_7",
+        "language_id": "lang_demo_en",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u2",
+        "term": "generate",
+        "phonetic": "/ˈdʒenəreɪt/",
+        "part_of_speech": "v.",
+        "meaning": "产生；生成",
+        "answers": "[]",
+        "created_at": 1765000000006,
+        "updated_at": 1765000000006
+      },
+      {
+        "id": "w_demo_8",
+        "language_id": "lang_demo_en",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u2",
+        "term": "highlight",
+        "phonetic": "/ˈhaɪlaɪt/",
+        "part_of_speech": "v./n.",
+        "meaning": "突出；亮点",
+        "answers": "[\"highlights\"]",
+        "created_at": 1765000000007,
+        "updated_at": 1765000000007
+      },
+      {
+        "id": "w_demo_9",
+        "language_id": "lang_demo_en",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": null,
+        "term": "imply",
+        "phonetic": "/ɪmˈplaɪ/",
+        "part_of_speech": "v.",
+        "meaning": "暗示；意味着",
+        "answers": "[]",
+        "created_at": 1765000000008,
+        "updated_at": 1765000000008
+      },
+      {
+        "id": "w_demo_10",
+        "language_id": "lang_demo_en",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": null,
+        "term": "justify",
+        "phonetic": "/ˈdʒʌstɪfaɪ/",
+        "part_of_speech": "v.",
+        "meaning": "证明…正当",
+        "answers": "[\"justification\"]",
+        "created_at": 1765000000009,
+        "updated_at": 1765000000009
+      }
+    ],
+    "word_stats": [
+      {
+        "word_id": "w_demo_2",
+        "wrong_count": 1,
+        "correct_streak": 1,
+        "correct_count": 4,
+        "wrong_total": 1,
+        "last_wrong_at": 1765100001000,
+        "last_studied_at": 1765110001000,
+        "last_known": null,
+        "in_wrong_book": 1,
+        "weight": 3.05
+      },
+      {
+        "word_id": "w_demo_3",
+        "wrong_count": 2,
+        "correct_streak": 2,
+        "correct_count": 3,
+        "wrong_total": 2,
+        "last_wrong_at": 1765100002000,
+        "last_studied_at": 1765110002000,
+        "last_known": null,
+        "in_wrong_book": 1,
+        "weight": 3.5
+      },
+      {
+        "word_id": "w_demo_4",
+        "wrong_count": 0,
+        "correct_streak": 3,
+        "correct_count": 2,
+        "wrong_total": 0,
+        "last_wrong_at": null,
+        "last_studied_at": 1765110003000,
+        "last_known": null,
+        "in_wrong_book": 0,
+        "weight": 0.15
+      },
+      {
+        "word_id": "w_demo_6",
+        "wrong_count": 2,
+        "correct_streak": 5,
+        "correct_count": 4,
+        "wrong_total": 2,
+        "last_wrong_at": 1765100005000,
+        "last_studied_at": 1765110005000,
+        "last_known": 1,
+        "in_wrong_book": 1,
+        "weight": 0.0
+      },
+      {
+        "word_id": "w_demo_7",
+        "wrong_count": 0,
+        "correct_streak": 0,
+        "correct_count": 3,
+        "wrong_total": 0,
+        "last_wrong_at": null,
+        "last_studied_at": 1765110006000,
+        "last_known": null,
+        "in_wrong_book": 0,
+        "weight": 1.0
+      },
+      {
+        "word_id": "w_demo_8",
+        "wrong_count": 1,
+        "correct_streak": 1,
+        "correct_count": 2,
+        "wrong_total": 1,
+        "last_wrong_at": 1765100007000,
+        "last_studied_at": 1765110007000,
+        "last_known": null,
+        "in_wrong_book": 1,
+        "weight": 3.05
+      },
+      {
+        "word_id": "w_demo_10",
+        "wrong_count": 0,
+        "correct_streak": 3,
+        "correct_count": 4,
+        "wrong_total": 0,
+        "last_wrong_at": null,
+        "last_studied_at": 1765110009000,
+        "last_known": null,
+        "in_wrong_book": 0,
+        "weight": 0.15
+      }
+    ],
+    "study_records": [
+      {
+        "id": "st_demo_0",
+        "word_id": "w_demo_2",
+        "known": 0,
+        "created_at": 1765110000000
+      },
+      {
+        "id": "st_demo_1",
+        "word_id": "w_demo_3",
+        "known": 1,
+        "created_at": 1765110000000
+      },
+      {
+        "id": "st_demo_2",
+        "word_id": "w_demo_4",
+        "known": 0,
+        "created_at": 1765110000000
+      },
+      {
+        "id": "st_demo_3",
+        "word_id": "w_demo_6",
+        "known": 1,
+        "created_at": 1765110000000
+      },
+      {
+        "id": "st_demo_4",
+        "word_id": "w_demo_7",
+        "known": 0,
+        "created_at": 1765110000000
+      },
+      {
+        "id": "st_demo_5",
+        "word_id": "w_demo_8",
+        "known": 1,
+        "created_at": 1765110000000
+      },
+      {
+        "id": "st_demo_6",
+        "word_id": "w_demo_10",
+        "known": 0,
+        "created_at": 1765110000000
+      }
+    ],
+    "test_records": [
+      {
+        "id": "tr_demo_0",
+        "word_id": "w_demo_2",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u1",
+        "correct": 0,
+        "input": "demoo",
+        "created_at": 1765120000000
+      },
+      {
+        "id": "tr_demo_1",
+        "word_id": "w_demo_3",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u1",
+        "correct": 1,
+        "input": "demo",
+        "created_at": 1765120000001
+      },
+      {
+        "id": "tr_demo_2",
+        "word_id": "w_demo_4",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u1",
+        "correct": 0,
+        "input": "demoo",
+        "created_at": 1765120000002
+      },
+      {
+        "id": "tr_demo_3",
+        "word_id": "w_demo_6",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u2",
+        "correct": 1,
+        "input": "demo",
+        "created_at": 1765120000003
+      },
+      {
+        "id": "tr_demo_4",
+        "word_id": "w_demo_7",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u2",
+        "correct": 0,
+        "input": "demoo",
+        "created_at": 1765120000004
+      },
+      {
+        "id": "tr_demo_5",
+        "word_id": "w_demo_8",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u2",
+        "correct": 1,
+        "input": "demo",
+        "created_at": 1765120000005
+      },
+      {
+        "id": "tr_demo_6",
+        "word_id": "w_demo_10",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": null,
+        "correct": 0,
+        "input": "demoo",
+        "created_at": 1765120000006
+      }
+    ],
+    "wrong_records": [
+      {
+        "id": "wr_demo_0",
+        "word_id": "w_demo_2",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u1",
+        "input": "demoo",
+        "created_at": 1765120000000
+      },
+      {
+        "id": "wr_demo_1",
+        "word_id": "w_demo_3",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u1",
+        "input": "demoo",
+        "created_at": 1765120000001
+      },
+      {
+        "id": "wr_demo_3",
+        "word_id": "w_demo_6",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u2",
+        "input": "demoo",
+        "created_at": 1765120000003
+      },
+      {
+        "id": "wr_demo_5",
+        "word_id": "w_demo_8",
+        "wordbook_id": "book_demo_cet4",
+        "unit_id": "unit_demo_u2",
+        "input": "demoo",
+        "created_at": 1765120000005
+      }
+    ]
+  }
+}
