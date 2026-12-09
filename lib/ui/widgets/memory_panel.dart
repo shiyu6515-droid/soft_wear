@@ -7,6 +7,7 @@ import '../../core/responsive.dart';
 import '../../data/models.dart';
 import '../../state/app_controller.dart';
 import '../../state/app_state.dart';
+import 'adaptive_word_text.dart';
 import 'flip_card.dart';
 
 /// 记忆模式：可翻转大卡片 + 上一个 / 下一个 / 随机 + 认识 / 不认识。
@@ -40,8 +41,8 @@ class MemoryPanel extends ConsumerWidget {
           child: FlipCard(
             flipped: state.flipped,
             onTap: controller.flip,
-            front: _CardFront(entry: entry),
-            back: _CardBack(entry: entry),
+            front: _CardFront(entry: entry, cardSize: Size(width, height)),
+            back: _CardBack(entry: entry, cardSize: Size(width, height)),
           ),
         );
 
@@ -73,8 +74,8 @@ class MemoryPanel extends ConsumerWidget {
                     child: FlipCard(
                       flipped: state.flipped,
                       onTap: controller.flip,
-                      front: _CardFront(entry: entry),
-                      back: _CardBack(entry: entry),
+                      front: _CardFront(entry: entry, cardSize: Size(width, math.max(height, 200))),
+                      back: _CardBack(entry: entry, cardSize: Size(width, math.max(height, 200))),
                     ),
                   ),
                 ),
@@ -96,9 +97,10 @@ class MemoryPanel extends ConsumerWidget {
 }
 
 class _CardFront extends StatelessWidget {
-  const _CardFront({required this.entry});
+  const _CardFront({required this.entry, required this.cardSize});
 
   final WordEntry entry;
+  final Size cardSize;
 
   @override
   Widget build(BuildContext context) {
@@ -106,17 +108,18 @@ class _CardFront extends StatelessWidget {
     return CardFace(
       child: LayoutBuilder(
         builder: (context, c) {
-          final scale = MediaQuery.textScalerOf(context).scale(1);
-          final fontSize = ((c.maxHeight * 0.22).clamp(26.0, 76.0) / scale).clamp(20.0, 76.0);
+          final usableWidth = math.max(80.0, cardSize.width - 48);
+          final usableHeight = math.max(60.0, cardSize.height - 48);
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                entry.word.term,
-                textAlign: TextAlign.center,
-                softWrap: true,
+              AdaptiveWordText(
+                text: entry.word.term,
+                maxWidth: usableWidth,
+                maxHeight: usableHeight * 0.55,
+                maxFontSize: (cardSize.height * 0.22).clamp(26.0, 76.0),
+                minFontSize: 16,
                 style: TextStyle(
-                  fontSize: fontSize,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.5,
                   height: 1.15,
@@ -156,9 +159,10 @@ class _CardFront extends StatelessWidget {
 }
 
 class _CardBack extends StatelessWidget {
-  const _CardBack({required this.entry});
+  const _CardBack({required this.entry, required this.cardSize});
 
   final WordEntry entry;
+  final Size cardSize;
 
   @override
   Widget build(BuildContext context) {
@@ -170,13 +174,18 @@ class _CardBack extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            word.term,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: scheme.primary,
-                ),
+          AdaptiveWordText(
+            text: word.term,
+            maxWidth: math.max(80.0, cardSize.width - 56),
+            maxHeight: math.min(120, cardSize.height * 0.25),
+            maxFontSize: 30,
+            minFontSize: 14,
+            maxLines: 2,
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              height: 1.2,
+              color: scheme.primary,
+            ),
           ),
           if (word.phonetic.isNotEmpty) ...[
             const SizedBox(height: 6),
