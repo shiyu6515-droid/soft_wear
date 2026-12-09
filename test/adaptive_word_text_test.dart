@@ -21,10 +21,13 @@ void main() {
 
   group('字号自适应', () {
     test('长单词在窄宽度里会缩小，且确实放得下', () {
+      // 注意：flutter_test 默认字体是 Ahem，每字符宽度 == 字号，
+      // 20 个字符至少需要 20 × 字号 的宽度。
       const word = 'internationalization';
+      const limit = 320.0;
       final size = AdaptiveWordText.fitFontSize(
         value: word,
-        maxWidth: 200,
+        maxWidth: limit,
         maxHeight: 120,
         maxFontSize: 72,
         minFontSize: 12,
@@ -33,7 +36,7 @@ void main() {
       );
       expect(size, lessThan(72));
       final width = AdaptiveWordText.measure(word, style.copyWith(fontSize: size), TextScaler.noScaling);
-      expect(width, lessThanOrEqualTo(200));
+      expect(width, lessThanOrEqualTo(limit));
     });
 
     test('短单词保持大字号', () {
@@ -73,7 +76,7 @@ void main() {
 
   group('整词换行', () {
     test('分行后单词完整、顺序不变、每行不超宽', () {
-      const phrase = 'give up on yourself';
+      const phrase = 'take it easy and enjoy the moment';
       final words = AdaptiveWordText.words(phrase);
       final size = AdaptiveWordText.fitFontSize(
         value: phrase,
