@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
 import '../../core/app_info.dart';
+import '../../data/app_database.dart';
 import '../../logic/file_gateway.dart';
 import '../../logic/plan_pack.dart';
 import '../../state/app_controller.dart';
