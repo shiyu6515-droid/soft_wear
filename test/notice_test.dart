@@ -91,6 +91,10 @@ void main() {
           .color,
       SemanticColors.warningBg(context),
     );
+
+    // 让自动消失的定时器跑完，否则测试结束时会报 timersPending
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('空提示不显示', (tester) async {
