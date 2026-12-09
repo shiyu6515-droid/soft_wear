@@ -200,7 +200,10 @@ def main():
         arts = api(f"/repos/{REPO}/actions/runs/{run_id}/artifacts")["artifacts"]
     except Exception as e:
         die(f"读取产物列表失败（{type(e).__name__}: {e}），可直接打开 https://github.com/{REPO}/actions/runs/{run_id} 手动下载")
-    target = next((a for a in arts if a["name"] == "wordcards-debug-apk"), None)
+    prefer = os.environ.get("ARTIFACT") or ("wordcards-apk-arm64" if os.environ.get("PREFER_ARM64") == "1" else "wordcards-debug-apk")
+    target = next((a for a in arts if a["name"] == prefer), None)
+    if target is None:
+        target = next((a for a in arts if a["name"] == "wordcards-debug-apk"), None)
     if target is None:
         die(f"没有找到 wordcards-debug-apk 产物，实际有：{[a['name'] for a in arts]}")
     print(f"… 下载 artifact（{target['size_in_bytes'] // 1024} KB）", flush=True)

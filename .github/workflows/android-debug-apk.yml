@@ -67,8 +67,11 @@ jobs:
             (cd android && gradle wrapper --gradle-version 8.7 --distribution-type bin)
           fi
 
-      - name: Build debug APK
+      - name: Build debug APK (universal)
         run: flutter build apk --debug
+
+      - name: Build debug APK (split per ABI)
+        run: flutter build apk --debug --split-per-abi
 
       - name: Show artifact info
         run: |
@@ -81,6 +84,22 @@ jobs:
           name: wordcards-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload arm64 debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wordcards-apk-arm64
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload armeabi-v7a debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wordcards-apk-armv7
+          path: build/app/outputs/flutter-apk/app-armeabi-v7a-debug.apk
+          if-no-files-found: warn
           retention-days: 30
 
       - name: Upload build reports on failure
