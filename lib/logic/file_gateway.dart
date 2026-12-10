@@ -54,9 +54,12 @@ class FileGateway {
     List<String>? extensions,
     bool allowAny = true,
   }) async {
+    // file_picker 的约束：allowedExtensions 只能和 FileType.custom 一起用，
+    // 否则会抛 Invalid argument (allowedExtensions)，表现为点按钮毫无反应。
+    final useCustom = !allowAny && extensions != null && extensions.isNotEmpty;
     final result = await FilePicker.platform.pickFiles(
-      type: (extensions == null || extensions.isEmpty || allowAny) ? FileType.any : FileType.custom,
-      allowedExtensions: (extensions == null || extensions.isEmpty) ? null : extensions,
+      type: useCustom ? FileType.custom : FileType.any,
+      allowedExtensions: useCustom ? extensions : null,
       withData: true,
       allowMultiple: false,
     );
