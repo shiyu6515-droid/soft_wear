@@ -201,8 +201,17 @@ class _BookScreenState extends ConsumerState<BookScreen> {
   // ---------------------------------------------------------------------------
 
   Future<void> _importWords() async {
-    final picked = await FileGateway.pick(extensions: const ['json', 'csv', 'txt'], allowAny: true);
-    if (picked == null) return;
+    PickedFileData? picked;
+    try {
+      picked = await FileGateway.pick(extensions: const ['json', 'csv', 'txt'], allowAny: true);
+    } catch (e) {
+      _toast('打开文件选择器失败：$e', kind: NoticeKind.error);
+      return;
+    }
+    if (picked == null) {
+      _toast('没有选择文件', kind: NoticeKind.info);
+      return;
+    }
     final content = utf8.decode(picked.bytes, allowMalformed: true);
     final looksJson = picked.extension == 'json' ||
         content.trimLeft().startsWith('[') ||

@@ -95,8 +95,17 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   // ---------------------------------------------------------------------------
 
   Future<void> _import() async {
-    final picked = await FileGateway.pick(allowAny: true);
-    if (picked == null) return;
+    PickedFileData? picked;
+    try {
+      picked = await FileGateway.pick(allowAny: true);
+    } catch (e) {
+      _toast('打开文件选择器失败：$e', kind: NoticeKind.error);
+      return;
+    }
+    if (picked == null) {
+      _toast('没有选择文件', kind: NoticeKind.info);
+      return;
+    }
 
     ParsedPlan plan;
     try {

@@ -26,7 +26,21 @@
     </application>
 
     <!-- 纯离线应用，不申请网络权限；文件读写走系统文件选择器（SAF）。 -->
+    <!-- Android 11+ 的包可见性：不声明这些 intent，file_picker 在启动系统选择器前
+         resolveActivity 会拿到 null，表现就是点「导入」完全没反应。 -->
     <queries>
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.CREATE_DOCUMENT" />
+            <data android:mimeType="*/*" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT" />
             <data android:mimeType="text/plain" />
