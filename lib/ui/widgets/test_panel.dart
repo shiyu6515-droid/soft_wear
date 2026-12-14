@@ -7,6 +7,7 @@ import '../../core/responsive.dart';
 import '../../state/app_controller.dart';
 import '../../state/app_state.dart';
 import 'memory_panel.dart';
+import 'question_widgets.dart';
 
 /// 测试模式：显示词性 + 释义，输入单词后判定。
 class TestPanel extends ConsumerStatefulWidget {
@@ -33,6 +34,15 @@ class _TestPanelState extends ConsumerState<TestPanel> {
     _input.dispose();
     _focus.dispose();
     super.dispose();
+  }
+
+  /// 提示：首字 + 字符数（缩写场景特别有用）。
+  String _hintFor(String term) {
+    final text = term.trim();
+    if (text.isEmpty) return '提示：无';
+    final first = text.substring(0, 1);
+    final count = text.replaceAll(RegExp(r'\s+'), '').length;
+    return '提示：首字「$first」· 共 $count 个字符（可点灯泡关闭）';
   }
 
   @override
@@ -76,10 +86,10 @@ class _TestPanelState extends ConsumerState<TestPanel> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _QuestionCard(state: state),
+                    QuestionCard(state: state),
                     const SizedBox(height: 16),
                     if (judged) ...[
-                      _VerdictCard(state: state),
+                      VerdictCard(state: state),
                       const SizedBox(height: 16),
                     ],
                     TextField(
@@ -101,7 +111,31 @@ class _TestPanelState extends ConsumerState<TestPanel> {
                         if (!judged) controller.submitTest();
                       },
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        IconButton(
+                          tooltip: state.hintEnabled ? '关闭提示' : '打开提示',
+                          visualDensity: VisualDensity.compact,
+                          icon: Icon(
+                            state.hintEnabled ? Icons.lightbulb : Icons.lightbulb_outline,
+                            size: 20,
+                          ),
+                          onPressed: controller.toggleHint,
+                        ),
+                        if (state.hintEnabled)
+                          Expanded(
+                            child: Text(
+                              _hintFor(entry.word.term),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  ),
+                            ),
+                          ),
+                      ],
+                    ),
                     Row(
                       children: [
                         TextButton.icon(
@@ -148,75 +182,6 @@ class _TestPanelState extends ConsumerState<TestPanel> {
   }
 }
 
-class _QuestionCard extends StatelessWidget {
-  const _QuestionCard({required this.state});
-
-  final AppState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final word = state.currentWord!;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [scheme.primaryContainer, scheme.surfaceContainerHigh],
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              if (word.partOfSpeech.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: scheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    word.partOfSpeech,
-                    style: TextStyle(color: scheme.onSecondaryContainer, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              const Spacer(),
-              Flexible(
-                child: Text(
-                  '${state.progressLabel} · ${state.scopeShortLabel}',
-                  textAlign: TextAlign.right,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          SelectableText(
-            word.meaning.isEmpty ? '（这条单词没有释义）' : word.meaning,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  height: 1.4,
-                  fontWeight: FontWeight.w600,
-                  color: scheme.onPrimaryContainer,
-                ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            '根据释义写出单词',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _AnswerPeek extends StatelessWidget {
   const _AnswerPeek({required this.state});
 
@@ -243,67 +208,6 @@ class _AnswerPeek extends StatelessWidget {
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _VerdictCard extends StatelessWidget {
-  const _VerdictCard({required this.state});
-
-  final AppState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final correct = state.verdict == Verdict.correct;
-    // 正确=绿，错误=橙红（固定语义色，不随主题种子色漂移）
-    final bg = correct ? SemanticColors.successBg(context) : SemanticColors.warningBg(context);
-    final fg = correct ? SemanticColors.successFg(context) : SemanticColors.warningFg(context);
-    final word = state.currentWord!;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(correct ? Icons.check_circle : Icons.cancel, color: fg),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  correct ? '回答正确' : '回答错误',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(color: fg, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '正确答案：${state.verdictAnswer.isEmpty ? word.term : state.verdictAnswer}',
-                  style: TextStyle(color: fg),
-                ),
-                if (!correct) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    '你的答案：${state.testInput.trim().isEmpty ? '（空）' : state.testInput.trim()}',
-                    style: TextStyle(color: fg, fontSize: 13),
-                  ),
-                  const SizedBox(height: 2),
-                  Text('已记入错题本，连续答对 3 次会自动移出', style: TextStyle(color: fg, fontSize: 12)),
-                ],
-                if (correct && word.answers.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      '其他可接受答案：${word.answers.join(' / ')}',
-                      style: TextStyle(color: fg, fontSize: 12),
-                    ),
-                  ),
-              ],
-            ),
           ),
         ],
       ),

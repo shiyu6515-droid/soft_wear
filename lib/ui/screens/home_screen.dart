@@ -6,6 +6,7 @@ import '../../core/app_info.dart';
 import '../../core/responsive.dart';
 import '../../state/app_controller.dart';
 import '../../state/app_state.dart';
+import '../widgets/choice_panel.dart';
 import '../widgets/memory_panel.dart';
 import '../widgets/pickers.dart';
 import '../widgets/side_panel.dart';
@@ -131,9 +132,11 @@ class _MainArea extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(appControllerProvider.notifier);
-    final panel = state.mode == StudyMode.memory
-        ? MemoryPanel(layout: layout)
-        : TestPanel(layout: layout);
+    final panel = switch (state.mode) {
+      StudyMode.memory => MemoryPanel(layout: layout),
+      StudyMode.test => TestPanel(layout: layout),
+      StudyMode.choice => ChoicePanel(layout: layout),
+    };
 
     return Column(
       children: [
@@ -145,8 +148,9 @@ class _MainArea extends ConsumerWidget {
                 Expanded(
                   child: SegmentedButton<StudyMode>(
                     segments: const [
-                      ButtonSegment(value: StudyMode.memory, label: Text('记忆模式'), icon: Icon(Icons.style_outlined)),
-                      ButtonSegment(value: StudyMode.test, label: Text('测试模式'), icon: Icon(Icons.edit_outlined)),
+                      ButtonSegment(value: StudyMode.memory, label: Text('记忆')),
+                      ButtonSegment(value: StudyMode.test, label: Text('测试')),
+                      ButtonSegment(value: StudyMode.choice, label: Text('四选一')),
                     ],
                     selected: {state.mode},
                     onSelectionChanged: (v) => controller.setMode(v.first),

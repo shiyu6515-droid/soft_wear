@@ -571,32 +571,34 @@ class _BookScreenState extends ConsumerState<BookScreen> {
           margin: EdgeInsets.zero,
           color: Theme.of(context).colorScheme.surfaceContainerLow,
           child: ListTile(
-            title: Row(
+            // 术语单独占一行；音标 / 英文全称另起一行并省略，
+            // 长全称不会再和术语挤在同一行导致溢出。
+            title: Text(
+              word.term,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Flexible(
-                  child: Text(
-                    word.term,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (word.phonetic.isNotEmpty) ...[
-                  const SizedBox(width: 8),
+                if (word.phonetic.isNotEmpty)
                   Text(
                     word.phonetic,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                   ),
-                ],
+                Text(
+                  '${word.partOfSpeech.isEmpty ? '' : '${word.partOfSpeech} '}${ellipsis(word.meaning, 60)}'
+                  '  ·  $unitName',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ],
-            ),
-            subtitle: Text(
-              '${word.partOfSpeech.isEmpty ? '' : '${word.partOfSpeech} '}${ellipsis(word.meaning, 60)}'
-              '  ·  $unitName',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
             trailing: PopupMenuButton<String>(
               onSelected: (value) {

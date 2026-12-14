@@ -128,12 +128,17 @@ class _CardFront extends StatelessWidget {
               ),
               if (entry.word.phonetic.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                Text(
-                  entry.word.phonetic,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: scheme.onPrimaryContainer.withOpacity(0.7),
-                      ),
+                SizedBox(
+                  width: usableWidth,
+                  child: Text(
+                    entry.word.phonetic,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          color: scheme.onPrimaryContainer.withOpacity(0.7),
+                        ),
+                  ),
                 ),
               ],
               const SizedBox(height: 20),
@@ -189,7 +194,18 @@ class _CardBack extends StatelessWidget {
           ),
           if (word.phonetic.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text(word.phonetic, style: Theme.of(context).textTheme.bodyLarge),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: cardSize.width - 56),
+              child: Text(
+                word.phonetic,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+              ),
+            ),
           ],
           if (word.partOfSpeech.isNotEmpty) ...[
             const SizedBox(height: 10),

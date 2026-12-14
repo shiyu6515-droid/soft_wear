@@ -124,6 +124,30 @@ void main() {
     });
   }
 
+  testWidgets('四选一模式渲染选项，大字号不溢出', (tester) async {
+    await _pumpApp(tester, _state(mode: StudyMode.choice), const Size(400, 800), textScale: 1.2);
+    expect(tester.takeException(), isNull);
+    expect(find.text('apple'), findsOneWidget);
+    expect(find.textContaining('点选项作答'), findsOneWidget);
+  });
+
+  testWidgets('测试模式显示首字与字数提示', (tester) async {
+    await _pumpApp(tester, _state(mode: StudyMode.test), const Size(400, 800));
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('提示：首字'), findsOneWidget);
+  });
+
+  testWidgets('四选一判定后高亮正确项并出现下一题', (tester) async {
+    await _pumpApp(
+      tester,
+      _state(mode: StudyMode.choice, verdict: Verdict.wrong, testInput: 'banana'),
+      const Size(400, 800),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('回答错误'), findsOneWidget);
+    expect(find.text('下一题'), findsOneWidget);
+  });
+
   testWidgets('测试模式判定后显示正确答案', (tester) async {
     await _pumpApp(
       tester,

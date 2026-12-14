@@ -130,13 +130,19 @@ class _WordEditorScreenState extends State<WordEditorScreen> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _phonetic,
-                    decoration: const InputDecoration(labelText: '音标', hintText: '/ˈæpl/'),
+                    decoration: const InputDecoration(
+                      labelText: '音标 / 英文全称（可留空）',
+                      hintText: '/ˈæpl/ 或 Communication Control Processor',
+                    ),
                     textInputAction: TextInputAction.next,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _pos,
-                    decoration: const InputDecoration(labelText: '词性', hintText: 'n. / v. / adj.'),
+                    decoration: const InputDecoration(
+                      labelText: '词性 / 分类',
+                      hintText: 'n. / v. / adj. 或 设备 / 协议 / 网络',
+                    ),
                     textInputAction: TextInputAction.next,
                   ),
                   const SizedBox(height: 12),

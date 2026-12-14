@@ -65,8 +65,9 @@ class SidePanel extends ConsumerWidget {
               const SizedBox(height: 16),
               SegmentedButton<StudyMode>(
                 segments: const [
-                  ButtonSegment(value: StudyMode.memory, label: Text('记忆'), icon: Icon(Icons.style_outlined)),
-                  ButtonSegment(value: StudyMode.test, label: Text('测试'), icon: Icon(Icons.edit_outlined)),
+                  ButtonSegment(value: StudyMode.memory, label: Text('记忆')),
+                  ButtonSegment(value: StudyMode.test, label: Text('测试')),
+                  ButtonSegment(value: StudyMode.choice, label: Text('四选一')),
                 ],
                 selected: {state.mode},
                 onSelectionChanged: (v) => ref.read(appControllerProvider.notifier).setMode(v.first),

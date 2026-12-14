@@ -34,8 +34,11 @@ class WordFileParser {
   const WordFileParser._();
 
   static List<DraftWord> parse(String content, {required bool isJson}) {
-    if (isJson) return parseJson(content);
-    return parseCsv(content);
+    // 应用导出的 CSV 带 UTF-8 BOM；Excel 另存的 CSV 也常带。
+    // 不剥掉的话表头第一格会是 "\uFEFFterm"，被当成无表头文件。
+    final clean = content.startsWith('\uFEFF') ? content.substring(1) : content;
+    if (isJson) return parseJson(clean);
+    return parseCsv(clean);
   }
 
   static List<DraftWord> parseJson(String content) {

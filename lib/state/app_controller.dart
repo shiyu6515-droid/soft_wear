@@ -28,6 +28,7 @@ class SettingsKeys {
   static const String testInput = 'session.testInput';
   static const String verdict = 'session.verdict';
   static const String verdictAnswer = 'session.verdictAnswer';
+  static const String hint = 'test.hint';
 }
 
 /// 唯一的状态容器：范围选择、记忆/测试会话、词库管理、方案打包还原都走这里。
@@ -141,6 +142,7 @@ class AppController extends Notifier<AppState> {
       _ => null,
     };
     final verdictAnswer = await _db.getSetting(SettingsKeys.verdictAnswer) ?? '';
+    final hintEnabled = (await _db.getSetting(SettingsKeys.hint)) != '0';
 
     state = AppState(
       ready: true,
@@ -158,6 +160,7 @@ class AppController extends Notifier<AppState> {
       testInput: testInput,
       verdict: verdict,
       verdictAnswer: verdictAnswer,
+      hintEnabled: hintEnabled,
     );
     await _persist();
   }
@@ -352,6 +355,32 @@ class AppController extends Notifier<AppState> {
       testInput: input,
     );
     await _persist();
+  }
+
+  /// 四选一：选中某个选项后立即判定（与输入判定共用同一套统计 / 错题 / 权重逻辑）。
+  Future<void> submitChoice(String selected) async {
+    final entry = state.currentEntry;
+    if (entry == null) return;
+    if (state.verdict != null) return;
+    final correct = entry.word.accepts(selected);
+    await _db.recordTest(word: entry.word, input: selected, correct: correct);
+    final keepId = entry.word.id;
+    await refresh();
+    final found = state.entries.indexWhere((e) => e.word.id == keepId);
+    if (found >= 0) {
+      state = state.copyWith(index: found);
+    }
+    state = state.copyWith(
+      verdict: correct ? Verdict.correct : Verdict.wrong,
+      verdictAnswer: entry.word.term,
+      testInput: selected,
+    );
+    await _persist();
+  }
+
+  void toggleHint() {
+    state = state.copyWith(hintEnabled: !state.hintEnabled);
+    _persist();
   }
 
   void clearVerdict() {
@@ -656,6 +685,7 @@ class AppController extends Notifier<AppState> {
       SettingsKeys.testInput: state.testInput,
       SettingsKeys.verdict: state.verdict?.name ?? '',
       SettingsKeys.verdictAnswer: state.verdictAnswer,
+      SettingsKeys.hint: state.hintEnabled ? '1' : '0',
     };
     try {
       await _db.setSettings(values);

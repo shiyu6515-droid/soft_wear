@@ -3,9 +3,16 @@ import '../data/models.dart';
 /// 学习模式。
 enum StudyMode {
   memory,
-  test;
+  test,
 
-  String get label => this == StudyMode.memory ? '记忆模式' : '测试模式';
+  /// 四选一选择题（术语 / 缩写友好）。
+  choice;
+
+  String get label => switch (this) {
+        StudyMode.memory => '记忆模式',
+        StudyMode.test => '测试模式',
+        StudyMode.choice => '四选一',
+      };
 }
 
 /// 测试判定结果。
@@ -36,6 +43,7 @@ class AppState {
     this.verdict,
     this.verdictAnswer = '',
     this.showAnswerOnly = false,
+    this.hintEnabled = true,
   });
 
   final bool ready;
@@ -62,6 +70,9 @@ class AppState {
 
   /// 当前词是否已经翻到背面（测试模式问「看答案」用）。
   final bool showAnswerOnly;
+
+  /// 测试模式是否显示「首字 + 字数」提示（可在面板里开关）。
+  final bool hintEnabled;
 
   AppState initial() => const AppState();
 
@@ -148,6 +159,7 @@ class AppState {
     Object? verdict = _unset,
     String? verdictAnswer,
     bool? showAnswerOnly,
+    bool? hintEnabled,
   }) {
     return AppState(
       ready: ready ?? this.ready,
@@ -167,6 +179,7 @@ class AppState {
       verdict: verdict == _unset ? this.verdict : verdict as Verdict?,
       verdictAnswer: verdictAnswer ?? this.verdictAnswer,
       showAnswerOnly: showAnswerOnly ?? this.showAnswerOnly,
+      hintEnabled: hintEnabled ?? this.hintEnabled,
     );
   }
 }

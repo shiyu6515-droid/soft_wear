@@ -214,6 +214,14 @@ void main() {
       expect(drafts.single.meaning, '你好，世界');
     });
 
+    test('带 UTF-8 BOM 的 CSV 仍能识别表头', () {
+      const csv = '\uFEFFterm,meaning\napple,苹果\n';
+      final drafts = WordFileParser.parse(csv, isJson: false);
+      expect(drafts.length, 1);
+      expect(drafts.single.term, 'apple');
+      expect(drafts.single.meaning, '苹果');
+    });
+
     test('JSON 数组', () {
       const json = '[{"term":"apple","meaning":"苹果","answers":["apples"],"unit":"单元 1"}]';
       final drafts = WordFileParser.parseJson(json);
