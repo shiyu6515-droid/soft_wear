@@ -1,6 +1,6 @@
 # 仓库约定（给后续维护者 / 自动化 Agent）
 
-- **仓库保持 private**，除非所有者明确说「公开」。
+- **仓库为 public**（所有者 2026-12-18 决定公开）；提交前确认没有带 token、release 签名私钥等敏感信息。
 - **每次修改都要**：版本号 +1 → 更新 `CHANGELOG.md` → 提交 → 推送 GitHub `main` → 确认 **Build Debug APK** 工作流通过。
   - 快捷做法：`python3 scripts/bump_version.py patch "一句话说明"`，再 `GITHUB_TOKEN=... GITHUB_REPO=shiyu6515-droid/soft_wear python3 scripts/build_apk_via_actions.py`
   - 详细步骤与 token 权限见 `docs/RELEASE.md`。

@@ -5,7 +5,7 @@
 1. **每次修改都要推送**：改完代码/文档 → 升版本 → 更新 CHANGELOG → `git push` 到 `main` → 确认 Actions「Build Debug APK」通过。
 2. **版本号 +1**：`versionCode`（`+` 后面的数字）每次必 +1；`versionName` 末位 +1（新功能可升中间位）。
 3. `pubspec.yaml` 的 `version: x.y.z+N` 与 `lib/core/app_info.dart` 的 `version` / `buildNumber` 必须同步（`test/app_version_test.dart` 会校验）。
-4. 仓库保持 **private**；不提交 release 签名密钥。
+4. 仓库为 **public**（2026-12-18 起公开）；不提交 release 签名密钥与 token。
 
 ## 一次发布的命令
 
