@@ -13,7 +13,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   # 状态管理：只用 Riverpod，不混用 Provider/Bloc/GetX
-  flutter_riverpod: ^2.5.1
+  flutter_riverpod: ^3.5.0
   # 本地数据库
   sqflite: ^2.3.3+1
   path: ^1.9.0
