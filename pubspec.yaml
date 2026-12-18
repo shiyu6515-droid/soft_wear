@@ -19,7 +19,7 @@ dependencies:
   path: ^1.9.0
   path_provider: ^2.1.4
   # 系统文件选择器（SAF）
-  file_picker: ^8.1.2
+  file_picker: ^11.0.3
   # 分享 .wcard 文件
   share_plus: ^10.0.2
   # .wcard = ZIP(manifest.json + data.json)
