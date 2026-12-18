@@ -21,7 +21,7 @@ dependencies:
   # 系统文件选择器（SAF）
   file_picker: ^8.1.2
   # 分享 .wcard 文件
-  share_plus: ^10.0.2
+  share_plus: ^12.0.2
   # .wcard = ZIP(manifest.json + data.json)
   archive: ^3.6.1
   crypto: ^3.0.5
