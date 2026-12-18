@@ -1,11 +1,19 @@
 # 单词卡片 · WordCards
 
+[![Build Debug APK](https://github.com/shiyu6515-droid/soft_wear/actions/workflows/android-debug-apk.yml/badge.svg?branch=main)](https://github.com/shiyu6515-droid/soft_wear/actions/workflows/android-debug-apk.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Version](https://img.shields.io/badge/version-1.1.0%2B2-blue)
+
 离线单机背单词 Android 应用。所有数据保存在本机 SQLite，不联网、不要账号，手机和平板通用，横竖屏随意切换。
+除英语单词外，也适合专业课术语、缩写和日语词条（长全称、整词换行、四选一、首字提示）。
 
 - 技术栈：**Flutter 3.x + Dart 3**、**SQLite（sqflite）**、**Riverpod**（只用这一套状态管理）、**Material 3**
 - 平台：**Android 8.0（API 26）及以上**
-- 默认包名：`com.example.wordcards`，默认应用名：`单词卡片`，版本 `1.0.0+1`
-- 交付物：完整可构建源码、README、构建说明、GitHub Actions「构建 debug APK」工作流
+- 默认包名：`com.example.wordcards`，默认应用名：`单词卡片`，当前版本 `1.1.0+2`（versionName+versionCode）
+- 仓库状态：**private**（暂不公开）
+- 更新历史：见 [`CHANGELOG.md`](CHANGELOG.md)
+
+**文档索引**：构建/排错 [`docs/BUILD.md`](docs/BUILD.md) · 发布与版本规范 [`docs/RELEASE.md`](docs/RELEASE.md) · 导入命名规范 [`docs/IMPORT-CONVENTIONS.md`](docs/IMPORT-CONVENTIONS.md) · 维护约定 [`AGENTS.md`](AGENTS.md)
 
 ---
 
@@ -88,11 +96,27 @@ wordcards/
 │       ├── screens/               # home / library / book / word_editor / wrong_book /
 │       │                          # wrong_practice / plan
 │       └── widgets/               # flip_card / memory_panel / test_panel / pickers / side_panel
-├── test/                          # 推荐算法、答案判定、.wcard 打包、导入解析的单元测试
-├── samples/                       # 可直接导入的样例方案 / 单词文件
-├── android/                       # 原生工程（minSdk 26 / targetSdk 34 / Java 17）
-├── .github/workflows/android-debug-apk.yml
-├── docs/BUILD.md                  # 构建与排错详解
+├── test/                          # 单元/Widget 测试（60+ 条）
+├── samples/                       # 可直接导入的样例词表 / .wcard（英语第3册、日语多邻国、Unit 8…）
+├── scripts/
+│   ├── bump_version.py            # 升版本 + 写 CHANGELOG（版本号一致性由测试校验）
+│   ├── build_apk_via_actions.py   # 推送 + 等 Actions + 取回 APK
+│   └── sync_repo_meta.py          # 同步 GitHub 仓库 About（description / topics）
+├── android/                       # 原生工程（minSdk 26 / targetSdk 34 / Java 17；固定 debug 签名）
+├── .github/
+│   ├── workflows/android-debug-apk.yml   # 每次 push 构建 debug APK
+│   ├── workflows/release-apk.yml         # 打 tag 自动发 Release + APK
+│   ├── ISSUE_TEMPLATE/                   # 缺陷/功能反馈模板
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   └── dependabot.yml
+├── docs/
+│   ├── BUILD.md                   # 构建与排错详解
+│   ├── RELEASE.md                 # 版本、发布、token 权限
+│   ├── IMPORT-CONVENTIONS.md      # 词库/单元命名与 CSV 字段约定
+│   └── repo-meta.json             # 仓库简介与 topics 的源文件
+├── CHANGELOG.md
+├── LICENSE                        # MIT
+├── AGENTS.md                      # 仓库维护约定
 └── pubspec.yaml
 ```
 
@@ -277,3 +301,18 @@ flutter build apk --debug
 - 状态管理**只用 Riverpod**（`NotifierProvider` + `Provider`），没有混用 Provider/Bloc/GetX。
 - 数据库访问集中在 `AppDatabase`，UI 不直接写 SQL。
 - 相对导入、无代码生成（没有 build_runner / drift / freezed），`flutter pub get` 后即可编译。
+
+---
+
+## 13. 版本、发布与仓库维护
+
+- **每次更新**：版本号 +1（`versionCode` 必 +1，`versionName` 末位 +1）→ 更新 `CHANGELOG.md` → 推送 `main` → 确认 CI 通过。
+- 升版本：`python3 scripts/bump_version.py patch "一句话说明"`（同时改 `pubspec.yaml`、`lib/core/app_info.dart`、README 版本行、`CHANGELOG.md`）。
+- 推送 + 出包：`GITHUB_TOKEN=... GITHUB_REPO=shiyu6515-droid/soft_wear python3 scripts/build_apk_via_actions.py`。
+- 打 tag（如 `v1.1.1`）会触发 `Release APK` 工作流，自动创建 GitHub Release 并挂上 debug APK。
+- 仓库 About（description/topics）由 `docs/repo-meta.json` 维护，`scripts/sync_repo_meta.py` 同步。
+- 仓库保持 **private**；更多细节见 [`docs/RELEASE.md`](docs/RELEASE.md)。
+
+## 14. 许可证
+
+[MIT](LICENSE) © 2026 shiyu6515-droid

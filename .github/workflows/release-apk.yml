@@ -1,0 +1,70 @@
+name: Release APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "8.7"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.24.5
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Test
+        run: flutter test
+
+      - name: Ensure Gradle wrapper
+        run: |
+          if [ ! -x android/gradlew ]; then
+            (cd android && gradle wrapper --gradle-version 8.7 --distribution-type bin)
+          fi
+
+      - name: Build APKs
+        run: |
+          flutter build apk --debug
+          flutter build apk --debug --split-per-abi
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ "${{ github.event_name }}" != "push" ]; then
+            TAG="manual-$(date +%Y%m%d-%H%M%S)"
+          fi
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" \
+              --title "单词卡片 ${TAG}" \
+              --generate-notes \
+              --target "${{ github.sha }}"
+          gh release upload "$TAG" \
+            build/app/outputs/flutter-apk/app-debug.apk \
+            build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk \
+            build/app/outputs/flutter-apk/app-armeabi-v7a-debug.apk \
+            --clobber

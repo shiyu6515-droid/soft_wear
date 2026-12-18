@@ -1,0 +1,17 @@
+{
+  "description": "离线单机背单词 Android 应用：Flutter 3 + SQLite + Riverpod + Material 3。卡片记忆 / 测试 / 四选一、错题本、推荐权重、.wcard 方案导入导出，手机与平板自适应。",
+  "topics": [
+    "flutter",
+    "dart",
+    "android",
+    "vocabulary",
+    "flashcards",
+    "spaced-repetition",
+    "sqflite",
+    "riverpod",
+    "material3",
+    "offline-first",
+    "sqlite",
+    "language-learning"
+  ]
+}
