@@ -2,14 +2,14 @@
 
 [![Build Debug APK](https://github.com/shiyu6515-droid/soft_wear/actions/workflows/android-debug-apk.yml/badge.svg?branch=main)](https://github.com/shiyu6515-droid/soft_wear/actions/workflows/android-debug-apk.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-1.1.0%2B2-blue)
+![Version](https://img.shields.io/badge/version-1.1.1%2B3-blue)
 
 离线单机背单词 Android 应用。所有数据保存在本机 SQLite，不联网、不要账号，手机和平板通用，横竖屏随意切换。
 除英语单词外，也适合专业课术语、缩写和日语词条（长全称、整词换行、四选一、首字提示）。
 
 - 技术栈：**Flutter 3.x + Dart 3**、**SQLite（sqflite）**、**Riverpod**（只用这一套状态管理）、**Material 3**
 - 平台：**Android 8.0（API 26）及以上**
-- 默认包名：`com.example.wordcards`，默认应用名：`单词卡片`，当前版本 `1.1.0+2`（versionName+versionCode）
+- 默认包名：`com.example.wordcards`，默认应用名：`单词卡片`，当前版本 `1.1.1+3`（versionName+versionCode）
 - 仓库状态：**private**（暂不公开）
 - 更新历史：见 [`CHANGELOG.md`](CHANGELOG.md)
 
@@ -107,8 +107,7 @@ wordcards/
 │   ├── workflows/android-debug-apk.yml   # 每次 push 构建 debug APK
 │   ├── workflows/release-apk.yml         # 打 tag 自动发 Release + APK
 │   ├── ISSUE_TEMPLATE/                   # 缺陷/功能反馈模板
-│   ├── PULL_REQUEST_TEMPLATE.md
-│   └── dependabot.yml
+│   └── PULL_REQUEST_TEMPLATE.md
 ├── docs/
 │   ├── BUILD.md                   # 构建与排错详解
 │   ├── RELEASE.md                 # 版本、发布、token 权限

@@ -3,6 +3,10 @@
 本项目遵循语义化版本：`pubspec.yaml` 里的 `version: x.y.z+N`，
 `x.y.z` 是 versionName，`N` 是 versionCode。**每次更新都会同时 +1**（见 `docs/RELEASE.md`）。
 
+## [1.1.1] - 2026-12-18
+
+- 仓库维护：移除 Dependabot 自动依赖 PR 配置；CI 轮询脚本改为按工作流查询
+
 ## [1.1.0] - 2026-12-18
 
 ### 新增

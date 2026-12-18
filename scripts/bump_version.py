@@ -66,6 +66,7 @@ def main() -> None:
     if README.exists():
         readme = README.read_text()
         readme = re.sub(r"版本 `\d+\.\d+\.\d+\+\d+`", f"版本 `{new_name}+{new_build}`", readme)
+        readme = re.sub(r"version-\d+\.\d+\.\d+%2B\d+-blue", f"version-{new_name}%2B{new_build}-blue", readme)
         README.write_text(readme)
 
     if not no_changelog and CHANGELOG.exists():

@@ -166,7 +166,10 @@ def main():
     run_id = None
     while time.time() < deadline:
         try:
-            runs = api(f"/repos/{REPO}/actions/runs?per_page=10")["workflow_runs"]
+            # 直接按工作流查询，避免最近 10 条被 Dependabot / PR 的运行挤出
+            runs = api(
+                f"/repos/{REPO}/actions/workflows/{WORKFLOW}/runs?per_page=30"
+            )["workflow_runs"]
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):
                 die(f"读取 Actions 失败：HTTP {e.code}（token 需要 Actions 权限）")
@@ -177,7 +180,8 @@ def main():
             print(f"… 网络抖动（{type(e).__name__}），继续重试", flush=True)
             time.sleep(10)
             continue
-        # 只认这次提交对应的 run，避免匹配到历史失败记录
+        # 只认这次提交对应的「Build Debug APK」run：
+        # Dependabot 等其它工作流的 head_sha 也会指向同一提交，不能混进来
         candidates = [r for r in runs if r["head_sha"] == head]
         if not candidates:
             print(f"… 还没看到 {head[:7]} 的 run，继续等", flush=True)

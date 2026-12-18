@@ -4,8 +4,8 @@ library;
 class AppInfo {
   static const String appName = '单词卡片';
   static const String packageName = 'com.example.wordcards';
-  static const String version = '1.1.0';
-  static const int buildNumber = 2;
+  static const String version = '1.1.1';
+  static const int buildNumber = 3;
 
   /// .wcard 方案文件的数据结构版本。
   static const int schemaVersion = 1;
