@@ -23,7 +23,7 @@ dependencies:
   # 分享 .wcard 文件
   share_plus: ^10.0.2
   # .wcard = ZIP(manifest.json + data.json)
-  archive: ^3.6.1
+  archive: ^4.7.1
   crypto: ^3.0.5
 
 dev_dependencies:
